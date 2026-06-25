@@ -1,3 +1,29 @@
 package com.example.quinielaworldcup2026.data.local
 
-class AppDatabase
+import androidx.room.Database
+import androidx.room.RoomDatabase
+import com.example.quinielaworldcup2026.data.local.dao.GroupDao
+import com.example.quinielaworldcup2026.data.local.dao.MatchDao
+import com.example.quinielaworldcup2026.data.local.dao.PredictionDao
+import com.example.quinielaworldcup2026.data.local.dao.UserDao
+import com.example.quinielaworldcup2026.data.local.entity.GroupEntity
+import com.example.quinielaworldcup2026.data.local.entity.MatchEntity
+import com.example.quinielaworldcup2026.data.local.entity.PredictionEntity
+import com.example.quinielaworldcup2026.data.local.entity.UserEntity
+
+@Database(
+    entities = [
+        UserEntity::class,
+        GroupEntity::class,
+        MatchEntity::class,
+        PredictionEntity::class
+    ],
+    version = 5,
+    exportSchema = false
+)
+abstract class AppDatabase : RoomDatabase() {
+    abstract fun userDao(): UserDao
+    abstract fun groupDao(): GroupDao
+    abstract fun matchDao(): MatchDao
+    abstract fun predictionDao(): PredictionDao
+}
