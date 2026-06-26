@@ -23,6 +23,8 @@ import com.example.quinielaworldcup2026.ui.screens.login.LoginScreen
 import com.example.quinielaworldcup2026.ui.screens.login.SplashScreen
 import com.example.quinielaworldcup2026.ui.screens.profile.ProfileScreen
 import com.example.quinielaworldcup2026.ui.screens.register.RegisterScreen
+import com.example.quinielaworldcup2026.ui.screens.stadiums.StadiumDetailScreen
+import com.example.quinielaworldcup2026.ui.screens.stadiums.StadiumsMapScreen
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -89,7 +91,10 @@ fun NavGraph(
             route = Routes.GROUP_DETAIL,
             arguments = listOf(navArgument("id") { type = NavType.IntType })
         ) {
-            GroupDetailScreen(onNavigateBack = { navController.popBackStack() })
+            GroupDetailScreen(
+                onNavigateBack    = { navController.popBackStack() },
+                onNavigateToMatch = { matchId -> navController.navigate(Routes.matchDetail(matchId)) }
+            )
         }
 
         composable(Routes.MATCHES) {
@@ -107,14 +112,20 @@ fun NavGraph(
         }
 
         composable(Routes.STADIUMS) {
-            PlaceholderScreen(title = "Estadios") { navController.popBackStack() }
+            StadiumsMapScreen(
+                onNavigateBack     = { navController.popBackStack() },
+                onNavigateToDetail = { stadiumId -> navController.navigate(Routes.stadiumDetail(stadiumId)) }
+            )
         }
 
         composable(
             route = Routes.STADIUM_DETAIL,
             arguments = listOf(navArgument("id") { type = NavType.IntType })
         ) {
-            PlaceholderScreen(title = "Detalle estadio") { navController.popBackStack() }
+            StadiumDetailScreen(
+                onNavigateBack    = { navController.popBackStack() },
+                onNavigateToMatch = { matchId -> navController.navigate(Routes.matchDetail(matchId)) }
+            )
         }
 
         composable(Routes.PROFILE) {

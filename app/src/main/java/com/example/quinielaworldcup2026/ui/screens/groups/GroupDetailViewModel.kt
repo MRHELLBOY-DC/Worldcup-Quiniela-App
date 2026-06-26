@@ -4,6 +4,8 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.quinielaworldcup2026.data.remote.ApiService
+import com.example.quinielaworldcup2026.util.toDomain
+import com.example.quinielaworldcup2026.util.toEntity
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -46,7 +48,8 @@ class GroupDetailViewModel @Inject constructor(
                         it.copy(
                             groupName    = g.name.orEmpty(),
                             groupCode    = g.inviteCode.orEmpty(),
-                            participants = g.participants ?: emptyList()
+                            participants = g.participants ?: emptyList(),
+                            nextMatches  = g.nextMatches?.map { m -> m.toEntity().toDomain() } ?: emptyList()
                         )
                     }
                 }

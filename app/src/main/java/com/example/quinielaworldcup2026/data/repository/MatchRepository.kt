@@ -15,7 +15,7 @@ class MatchRepository @Inject constructor(
     private val api: ApiService,
     private val dao: MatchDao
 ) {
-    val nextMatches: Flow<List<Match>> = dao.getAllMatches().map { list -> list.map { it.toDomain() } }
+    val nextMatches: Flow<List<Match>> = dao.getNextMatches().map { list -> list.map { it.toDomain() } }
 
     suspend fun getFilteredMatches(
         phase: String? = null,
@@ -39,6 +39,21 @@ class MatchRepository @Inject constructor(
                 .map { it.toDomain() }
             if (cached.isNotEmpty()) Result.success(cached)
             else Result.failure(e)
+        }
+    }
+
+    suspend fun syncUpdates(): String? {
+        return try {
+            val response = api.getMatchUpdates()
+            if (response.isSuccessful) {
+                val entities = response.body()?.map { it.toEntity() } ?: emptyList()
+                if (entities.isNotEmpty()) dao.insertAll(entities)
+                null
+            } else {
+                "Error sync: ${response.code()}"
+            }
+        } catch (e: Exception) {
+            e.message
         }
     }
 

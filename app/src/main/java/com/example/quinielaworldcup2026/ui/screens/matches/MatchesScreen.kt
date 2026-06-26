@@ -1,5 +1,6 @@
 package com.example.quinielaworldcup2026.ui.screens.matches
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -7,6 +8,8 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.CalendarMonth
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -21,6 +24,9 @@ import androidx.lifecycle.repeatOnLifecycle
 import com.example.quinielaworldcup2026.data.remote.dto.PredictionDto
 import com.example.quinielaworldcup2026.domain.model.Match
 import com.example.quinielaworldcup2026.util.Constants
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -30,11 +36,35 @@ fun MatchesScreen(
     viewModel: MatchesViewModel = hiltViewModel()
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    var showDatePicker by remember { mutableStateOf(false) }
 
     val lifecycleOwner = LocalLifecycleOwner.current
     LaunchedEffect(lifecycleOwner) {
         lifecycleOwner.lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
             viewModel.load()
+        }
+    }
+
+    if (showDatePicker) {
+        val datePickerState = rememberDatePickerState()
+        DatePickerDialog(
+            onDismissRequest = { showDatePicker = false },
+            confirmButton = {
+                TextButton(onClick = {
+                    showDatePicker = false
+                    datePickerState.selectedDateMillis?.let { millis ->
+                        val date = Instant.ofEpochMilli(millis)
+                            .atZone(ZoneId.of("UTC"))
+                            .format(DateTimeFormatter.ISO_LOCAL_DATE)
+                        viewModel.filterByDate(date)
+                    }
+                }) { Text("Aceptar") }
+            },
+            dismissButton = {
+                TextButton(onClick = { showDatePicker = false }) { Text("Cancelar") }
+            }
+        ) {
+            DatePicker(state = datePickerState)
         }
     }
 
@@ -77,6 +107,32 @@ fun MatchesScreen(
                 selected = state.selectedPhase,
                 onSelect = { viewModel.filterByPhase(it) }
             )
+
+            // Filtro de fecha
+            Row(
+                modifier = Modifier
+                    .padding(horizontal = 12.dp, vertical = 4.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                FilterChip(
+                    selected = state.selectedDate != null,
+                    onClick  = { showDatePicker = true },
+                    label    = {
+                        Text(
+                            text  = state.selectedDate ?: "Fecha",
+                            style = MaterialTheme.typography.labelMedium
+                        )
+                    },
+                    leadingIcon = {
+                        Icon(Icons.Default.CalendarMonth, contentDescription = null, modifier = Modifier.size(16.dp))
+                    },
+                    trailingIcon = if (state.selectedDate != null) {
+                        { Icon(Icons.Default.Close, contentDescription = "Quitar fecha",
+                            modifier = Modifier.size(16.dp).clickable(onClick = { viewModel.filterByDate(null) })) }
+                    } else null
+                )
+            }
 
             HorizontalDivider()
 

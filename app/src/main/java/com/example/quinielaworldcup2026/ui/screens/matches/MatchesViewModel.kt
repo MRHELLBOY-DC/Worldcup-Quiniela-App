@@ -31,13 +31,16 @@ class MatchesViewModel @Inject constructor(
             val matchesDeferred     = async {
                 matchRepository.getFilteredMatches(
                     phase  = state.selectedPhase,
-                    status = state.selectedStatus
+                    status = state.selectedStatus,
+                    date   = state.selectedDate
                 )
             }
             val predictionsDeferred = async { predictionRepository.getMyPredictions() }
+            val syncDeferred        = async { matchRepository.syncUpdates() }
 
             val matchesResult     = matchesDeferred.await()
             val predictionsResult = predictionsDeferred.await()
+            syncDeferred.await()
 
             val predMap = mutableMapOf<Int, PredictionDto>()
             predictionsResult.getOrNull()?.forEach { predMap[it.matchId] = it }
@@ -61,6 +64,11 @@ class MatchesViewModel @Inject constructor(
 
     fun filterByPhase(phase: String?) {
         _uiState.update { it.copy(selectedPhase = phase) }
+        load()
+    }
+
+    fun filterByDate(date: String?) {
+        _uiState.update { it.copy(selectedDate = date) }
         load()
     }
 }

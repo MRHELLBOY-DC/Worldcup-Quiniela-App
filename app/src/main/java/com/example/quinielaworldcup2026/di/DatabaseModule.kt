@@ -25,4 +25,5 @@ object DatabaseModule {
     @Provides fun provideGroupDao(db: AppDatabase)      = db.groupDao()
     @Provides fun provideMatchDao(db: AppDatabase)      = db.matchDao()
     @Provides fun providePredictionDao(db: AppDatabase) = db.predictionDao()
+    @Provides fun provideStadiumDao(db: AppDatabase)    = db.stadiumDao()
 }

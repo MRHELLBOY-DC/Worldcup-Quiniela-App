@@ -8,6 +8,7 @@ data class MatchesUiState(
     val predictions: Map<Int, PredictionDto> = emptyMap(),
     val selectedStatus: String? = null,
     val selectedPhase: String? = null,
+    val selectedDate: String? = null,
     val isLoading: Boolean = false,
     val error: String? = null
 )

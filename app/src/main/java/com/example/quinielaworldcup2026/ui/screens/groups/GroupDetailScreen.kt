@@ -1,10 +1,13 @@
 package com.example.quinielaworldcup2026.ui.screens.groups
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.*
 import com.example.quinielaworldcup2026.data.remote.dto.ParticipantDto
@@ -18,11 +21,14 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.quinielaworldcup2026.data.remote.dto.LeaderboardEntryDto
+import com.example.quinielaworldcup2026.domain.model.Match
+import com.example.quinielaworldcup2026.util.Constants
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun GroupDetailScreen(
     onNavigateBack: () -> Unit,
+    onNavigateToMatch: (Int) -> Unit,
     viewModel: GroupDetailViewModel = hiltViewModel()
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -89,6 +95,16 @@ fun GroupDetailScreen(
                         }
                         itemsIndexed(state.leaderboard) { _, entry ->
                             LeaderboardRow(entry = entry)
+                        }
+                    }
+
+                    // Próximos partidos del grupo
+                    if (state.nextMatches.isNotEmpty()) {
+                        item {
+                            Text("Próximos partidos", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                        }
+                        items(state.nextMatches) { match ->
+                            GroupMatchCard(match = match, onClick = { onNavigateToMatch(match.id) })
                         }
                     }
 
@@ -199,6 +215,42 @@ private fun LeaderboardRow(entry: LeaderboardEntryDto) {
                 )
             }
             Text("${entry.score} pts", style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Bold)
+        }
+    }
+}
+
+@Composable
+private fun GroupMatchCard(match: Match, onClick: () -> Unit) {
+    val statusLabel = when (match.status) {
+        Constants.STATUS_LIVE      -> "EN VIVO"
+        Constants.STATUS_FINISHED  -> "Finalizado"
+        Constants.STATUS_SCHEDULED -> "Programado"
+        else                       -> match.status
+    }
+    val statusColor = when (match.status) {
+        Constants.STATUS_LIVE     -> MaterialTheme.colorScheme.error
+        Constants.STATUS_FINISHED -> MaterialTheme.colorScheme.outline
+        else                      -> MaterialTheme.colorScheme.primary
+    }
+    Card(
+        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick)
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(match.stage, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.outline)
+                Spacer(Modifier.height(4.dp))
+                Text("${match.homeTeam}  vs  ${match.awayTeam}", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
+                Spacer(Modifier.height(2.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(match.date.take(10), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline)
+                    Text(statusLabel, style = MaterialTheme.typography.labelSmall, color = statusColor, fontWeight = FontWeight.Bold)
+                }
+            }
+            Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = null, tint = MaterialTheme.colorScheme.outline)
         }
     }
 }

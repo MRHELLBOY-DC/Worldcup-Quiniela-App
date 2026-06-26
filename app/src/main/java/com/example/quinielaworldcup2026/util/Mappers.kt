@@ -3,14 +3,17 @@ package com.example.quinielaworldcup2026.util
 import com.example.quinielaworldcup2026.data.local.entity.GroupEntity
 import com.example.quinielaworldcup2026.data.local.entity.MatchEntity
 import com.example.quinielaworldcup2026.data.local.entity.PredictionEntity
+import com.example.quinielaworldcup2026.data.local.entity.StadiumEntity
 import com.example.quinielaworldcup2026.data.local.entity.UserEntity
 import com.example.quinielaworldcup2026.data.remote.dto.GroupDto
 import com.example.quinielaworldcup2026.data.remote.dto.MatchDto
 import com.example.quinielaworldcup2026.data.remote.dto.PredictionDto
+import com.example.quinielaworldcup2026.data.remote.dto.StadiumDto
 import com.example.quinielaworldcup2026.data.remote.dto.UserDto
 import com.example.quinielaworldcup2026.domain.model.Group
 import com.example.quinielaworldcup2026.domain.model.Match
 import com.example.quinielaworldcup2026.domain.model.Prediction
+import com.example.quinielaworldcup2026.domain.model.Stadium
 import com.example.quinielaworldcup2026.domain.model.User
 
 // DTO → Entity
@@ -116,3 +119,8 @@ fun PredictionEntity.toDto() = PredictionDto(
     pointsEarned = pointsEarned,
     status       = status
 )
+
+// Stadium mappers
+fun StadiumDto.toEntity() = StadiumEntity(id, name, city, country, latitude, longitude, capacity)
+fun StadiumDto.toDomain() = Stadium(id, name, city, country, latitude, longitude, capacity)
+fun StadiumEntity.toDomain() = Stadium(id, name, city, country, latitude, longitude, capacity)
