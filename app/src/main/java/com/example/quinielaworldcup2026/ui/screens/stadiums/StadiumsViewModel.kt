@@ -31,8 +31,9 @@ class StadiumsViewModel @Inject constructor(
                     _uiState.update { it.copy(stadiums = stadiums, isLoading = false) }
                 }
                 .onFailure { e ->
+                    val hasData = _uiState.value.stadiums.isNotEmpty()
                     _uiState.update {
-                        it.copy(isLoading = false, error = e.message ?: "Error al cargar estadios")
+                        it.copy(isLoading = false, error = if (hasData) null else (e.message ?: "Sin conexión"))
                     }
                 }
         }

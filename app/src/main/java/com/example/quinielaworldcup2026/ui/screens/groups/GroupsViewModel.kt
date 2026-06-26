@@ -33,7 +33,8 @@ class GroupsViewModel @Inject constructor(
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, error = null) }
             val error = repository.refreshGroups()
-            _uiState.update { it.copy(isLoading = false, error = error) }
+            val hasGroups = _uiState.value.groups.isNotEmpty()
+            _uiState.update { it.copy(isLoading = false, error = if (hasGroups) null else error) }
         }
     }
 

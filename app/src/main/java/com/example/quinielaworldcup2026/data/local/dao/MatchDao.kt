@@ -15,6 +15,9 @@ interface MatchDao {
     @Query("SELECT * FROM matches WHERE status = 'scheduled' ORDER BY date ASC")
     fun getNextMatches(): Flow<List<MatchEntity>>
 
+    @Query("SELECT * FROM matches WHERE id = :id")
+    suspend fun getMatchById(id: Int): MatchEntity?
+
     @Query("SELECT * FROM matches WHERE stadiumId = :stadiumId ORDER BY date ASC")
     suspend fun getMatchesByStadiumId(stadiumId: Int): List<MatchEntity>
 

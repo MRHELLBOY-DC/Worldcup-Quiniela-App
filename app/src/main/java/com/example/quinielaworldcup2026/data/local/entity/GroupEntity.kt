@@ -10,5 +10,7 @@ data class GroupEntity(
     val code: String,
     val membersCount: Int,
     val createdAt: String,
-    val userScore: Int = 0
+    val userScore: Int = 0,
+    val participantsJson: String = "",
+    val leaderboardJson: String = ""
 )

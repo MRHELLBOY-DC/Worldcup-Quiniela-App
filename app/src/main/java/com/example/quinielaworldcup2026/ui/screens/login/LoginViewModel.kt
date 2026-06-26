@@ -33,6 +33,14 @@ class LoginViewModel @Inject constructor(
             _uiState.value = state.copy(error = "Completa todos los campos")
             return
         }
+        if (!android.util.Patterns.EMAIL_ADDRESS.matcher(state.email.trim()).matches()) {
+            _uiState.value = state.copy(error = "Ingresa un correo electrónico válido")
+            return
+        }
+        if (state.password.length < 6) {
+            _uiState.value = state.copy(error = "La contraseña debe tener al menos 6 caracteres")
+            return
+        }
 
         viewModelScope.launch {
             _uiState.value = state.copy(isLoading = true, error = null)

@@ -4,6 +4,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.quinielaworldcup2026.data.remote.ApiService
+import com.example.quinielaworldcup2026.data.repository.GroupRepository
 import com.example.quinielaworldcup2026.util.toDomain
 import com.example.quinielaworldcup2026.util.toEntity
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -18,6 +19,7 @@ import javax.inject.Inject
 @HiltViewModel
 class GroupDetailViewModel @Inject constructor(
     private val api: ApiService,
+    private val groupRepository: GroupRepository,
     savedStateHandle: SavedStateHandle
 ) : ViewModel() {
 
@@ -34,39 +36,56 @@ class GroupDetailViewModel @Inject constructor(
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, error = null) }
 
-            val groupDeferred       = async { api.getGroupById(groupId) }
-            val leaderboardDeferred = async { api.getGroupLeaderboard(groupId) }
+            val groupDeferred       = async { runCatching { api.getGroupById(groupId) } }
+            val leaderboardDeferred = async { runCatching { api.getGroupLeaderboard(groupId) } }
 
-            val groupResponse       = groupDeferred.await()
-            val leaderboardResponse = leaderboardDeferred.await()
+            val groupResult       = groupDeferred.await()
+            val leaderboardResult = leaderboardDeferred.await()
 
-            val errors = mutableListOf<String>()
+            val groupResponse       = groupResult.getOrNull()
+            val leaderboardResponse = leaderboardResult.getOrNull()
 
-            if (groupResponse.isSuccessful) {
+            val participants = if (groupResponse?.isSuccessful == true) {
                 groupResponse.body()?.let { g ->
+                    val parts = g.participants ?: emptyList()
                     _uiState.update {
                         it.copy(
                             groupName    = g.name.orEmpty(),
                             groupCode    = g.inviteCode.orEmpty(),
-                            participants = g.participants ?: emptyList(),
+                            participants = parts,
                             nextMatches  = g.nextMatches?.map { m -> m.toEntity().toDomain() } ?: emptyList()
                         )
                     }
+                    parts
+                } ?: emptyList()
+            } else {
+                val cached = groupRepository.getCachedParticipants(groupId)
+                groupRepository.getBasicGroupInfo(groupId)?.let { entity ->
+                    _uiState.update { it.copy(groupName = entity.name, groupCode = entity.code) }
                 }
-            } else {
-                errors += "No se pudo cargar el grupo (${groupResponse.code()})"
+                if (cached.isNotEmpty()) _uiState.update { it.copy(participants = cached) }
+                cached
             }
 
-            if (leaderboardResponse.isSuccessful) {
-                _uiState.update { it.copy(leaderboard = leaderboardResponse.body() ?: emptyList()) }
+            val leaderboard = if (leaderboardResponse?.isSuccessful == true) {
+                val lb = leaderboardResponse.body() ?: emptyList()
+                _uiState.update { it.copy(leaderboard = lb) }
+                lb
             } else {
-                errors += "No se pudo cargar el ranking (${leaderboardResponse.code()})"
+                val cached = groupRepository.getCachedLeaderboard(groupId)
+                if (cached.isNotEmpty()) _uiState.update { it.copy(leaderboard = cached) }
+                cached
             }
 
+            if (groupResponse?.isSuccessful == true && leaderboardResponse?.isSuccessful == true) {
+                groupRepository.saveGroupDetail(groupId, participants, leaderboard)
+            }
+
+            val hasData = _uiState.value.groupName.isNotEmpty() || _uiState.value.participants.isNotEmpty()
             _uiState.update {
                 it.copy(
                     isLoading = false,
-                    error = if (errors.isNotEmpty()) errors.joinToString(" · ") else null
+                    error = if (!hasData && groupResult.isFailure) "Sin conexión" else null
                 )
             }
         }

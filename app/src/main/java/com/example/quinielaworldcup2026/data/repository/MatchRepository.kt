@@ -1,5 +1,6 @@
 package com.example.quinielaworldcup2026.data.repository
 
+import com.example.quinielaworldcup2026.data.datastore.UserPreferences
 import com.example.quinielaworldcup2026.data.local.dao.MatchDao
 import com.example.quinielaworldcup2026.data.remote.ApiService
 import com.example.quinielaworldcup2026.domain.model.Match
@@ -13,7 +14,8 @@ import javax.inject.Singleton
 @Singleton
 class MatchRepository @Inject constructor(
     private val api: ApiService,
-    private val dao: MatchDao
+    private val dao: MatchDao,
+    private val userPreferences: UserPreferences
 ) {
     val nextMatches: Flow<List<Match>> = dao.getNextMatches().map { list -> list.map { it.toDomain() } }
 
@@ -25,8 +27,9 @@ class MatchRepository @Inject constructor(
         return try {
             val response = api.getMatches(phase = phase, status = status, date = date)
             if (response.isSuccessful) {
-                val matches = response.body()?.map { it.toEntity().toDomain() } ?: emptyList()
-                Result.success(matches)
+                val entities = response.body()?.map { it.toEntity() } ?: emptyList()
+                if (entities.isNotEmpty()) dao.insertAll(entities)
+                Result.success(entities.map { it.toDomain() })
             } else {
                 throw Exception("Error ${response.code()}")
             }
@@ -34,11 +37,29 @@ class MatchRepository @Inject constructor(
             val cached = dao.getAllMatchesOnce()
                 .filter { entity ->
                     (status == null || entity.status == status) &&
-                    (phase  == null || entity.stage.contains(phase))
+                    (phase  == null || entity.stage.contains(phase, ignoreCase = true)) &&
+                    (date   == null || entity.date.startsWith(date))
                 }
                 .map { it.toDomain() }
             if (cached.isNotEmpty()) Result.success(cached)
-            else Result.failure(e)
+            else Result.failure(Exception("Sin conexión"))
+        }
+    }
+
+    suspend fun getMatchById(id: Int): Result<Match> {
+        return try {
+            val response = api.getMatchById(id)
+            if (response.isSuccessful) {
+                val match = response.body()?.toEntity() ?: throw Exception("Respuesta vacía")
+                dao.insertAll(listOf(match))
+                Result.success(match.toDomain())
+            } else {
+                throw Exception("Error ${response.code()}")
+            }
+        } catch (e: Exception) {
+            val cached = dao.getMatchById(id)
+            if (cached != null) Result.success(cached.toDomain())
+            else Result.failure(Exception("Sin conexión"))
         }
     }
 
@@ -48,6 +69,7 @@ class MatchRepository @Inject constructor(
             if (response.isSuccessful) {
                 val entities = response.body()?.map { it.toEntity() } ?: emptyList()
                 if (entities.isNotEmpty()) dao.insertAll(entities)
+                userPreferences.saveLastMatchSync(System.currentTimeMillis())
                 null
             } else {
                 "Error sync: ${response.code()}"
@@ -62,14 +84,13 @@ class MatchRepository @Inject constructor(
             val response = api.getMatches(next = true)
             if (response.isSuccessful) {
                 val entities = response.body()?.map { it.toEntity() } ?: emptyList()
-                dao.clearAll()
-                dao.insertAll(entities)
+                if (entities.isNotEmpty()) dao.insertAll(entities)
                 null
             } else {
                 "Error partidos: ${response.code()}"
             }
         } catch (e: Exception) {
-            e.message
+            "Sin conexión"
         }
     }
 }

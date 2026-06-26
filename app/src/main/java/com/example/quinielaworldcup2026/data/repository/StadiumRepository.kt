@@ -30,7 +30,7 @@ class StadiumRepository @Inject constructor(
         } catch (e: Exception) {
             val cached = dao.getAllStadiums()
             if (cached.isNotEmpty()) Result.success(cached.map { it.toDomain() })
-            else Result.failure(e)
+            else Result.failure(Exception("Sin conexión"))
         }
     }
 
@@ -45,7 +45,7 @@ class StadiumRepository @Inject constructor(
         } catch (e: Exception) {
             val cached = dao.getStadiumById(id)
             if (cached != null) Result.success(cached.toDomain())
-            else Result.failure(e)
+            else Result.failure(Exception("Sin conexión"))
         }
     }
 
@@ -61,7 +61,7 @@ class StadiumRepository @Inject constructor(
         } catch (e: Exception) {
             val cached = matchDao.getMatchesByStadiumId(stadiumId)
             if (cached.isNotEmpty()) Result.success(cached.map { it.toDomain() })
-            else Result.failure(e)
+            else Result.failure(Exception("Sin conexión"))
         }
     }
 }

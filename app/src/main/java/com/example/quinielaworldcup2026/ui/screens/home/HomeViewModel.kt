@@ -104,10 +104,11 @@ class HomeViewModel @Inject constructor(
             groupsDeferred.await()?.let { errors += it }
             matchesDeferred.await()?.let { errors += it }
 
+            val hasData = _uiState.value.groups.isNotEmpty() || _uiState.value.nextMatches.isNotEmpty()
             _uiState.update {
                 it.copy(
                     isLoading = false,
-                    error = if (errors.isNotEmpty()) errors.joinToString(" · ") else null
+                    error = if (errors.isNotEmpty() && !hasData) "Sin conexión" else null
                 )
             }
         }

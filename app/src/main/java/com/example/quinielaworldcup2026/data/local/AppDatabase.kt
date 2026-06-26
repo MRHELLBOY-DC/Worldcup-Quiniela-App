@@ -21,7 +21,7 @@ import com.example.quinielaworldcup2026.data.local.entity.UserEntity
         PredictionEntity::class,
         StadiumEntity::class
     ],
-    version = 6,
+    version = 7,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {

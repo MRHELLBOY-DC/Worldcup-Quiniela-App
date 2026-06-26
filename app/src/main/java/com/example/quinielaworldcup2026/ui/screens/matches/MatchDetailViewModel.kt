@@ -3,11 +3,9 @@ package com.example.quinielaworldcup2026.ui.screens.matches
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.quinielaworldcup2026.data.remote.ApiService
+import com.example.quinielaworldcup2026.data.repository.MatchRepository
 import com.example.quinielaworldcup2026.data.repository.PredictionRepository
 import com.example.quinielaworldcup2026.util.Resource
-import com.example.quinielaworldcup2026.util.toDomain
-import com.example.quinielaworldcup2026.util.toEntity
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -20,7 +18,7 @@ import javax.inject.Inject
 @HiltViewModel
 class MatchDetailViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
-    private val api: ApiService,
+    private val matchRepository: MatchRepository,
     private val predictionRepository: PredictionRepository
 ) : ViewModel() {
 
@@ -35,13 +33,14 @@ class MatchDetailViewModel @Inject constructor(
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, error = null) }
 
-            val matchDeferred       = async { runCatching { api.getMatchById(matchId) } }
+            val matchDeferred       = async { matchRepository.getMatchById(matchId) }
             val predictionsDeferred = async { predictionRepository.getMyPredictions() }
 
-            val match = matchDeferred.await().getOrNull()?.body()?.toEntity()?.toDomain()
-            val prediction = predictionsDeferred.await().getOrNull()
+            val matchResult = matchDeferred.await()
+            val prediction  = predictionsDeferred.await().getOrNull()
                 ?.firstOrNull { it.matchId == matchId }
 
+            val match = matchResult.getOrNull()
             if (match == null) {
                 _uiState.update { it.copy(isLoading = false, error = "No se pudo cargar el partido") }
                 return@launch
