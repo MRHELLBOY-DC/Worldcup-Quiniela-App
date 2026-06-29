@@ -119,9 +119,11 @@ fun MatchesScreen(
                                 options = listOf(
                                     null to "Todas las fases",
                                     Constants.PHASE_GROUP to "Grupos",
+                                    Constants.PHASE_ROUND_OF_32 to "32avos",
                                     Constants.PHASE_ROUND_OF_16 to "Octavos",
                                     Constants.PHASE_QUARTER to "Cuartos",
                                     Constants.PHASE_SEMI to "Semis",
+                                    Constants.PHASE_THIRD_PLACE to "3er lugar",
                                     Constants.PHASE_FINAL to "Final"
                                 ),
                                 selected = state.selectedPhase,
