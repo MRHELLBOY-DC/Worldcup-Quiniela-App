@@ -5,13 +5,17 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ExitToApp
+import androidx.compose.material.icons.filled.EmojiEvents
+import androidx.compose.material.icons.filled.Groups
 import androidx.compose.material.icons.filled.LocationOn
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.SportsSoccer
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
@@ -20,6 +24,18 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import com.example.quinielaworldcup2026.domain.model.Group
 import com.example.quinielaworldcup2026.domain.model.Match
+import com.example.quinielaworldcup2026.ui.components.EmptyStateCard
+import com.example.quinielaworldcup2026.ui.components.ErrorStateCard
+import com.example.quinielaworldcup2026.ui.components.HeroPanel
+import com.example.quinielaworldcup2026.ui.components.MetricTile
+import com.example.quinielaworldcup2026.ui.components.PremiumCard
+import com.example.quinielaworldcup2026.ui.components.ProductionTopBar
+import com.example.quinielaworldcup2026.ui.components.SafetyNoticeCard
+import com.example.quinielaworldcup2026.ui.components.SectionTitle
+import com.example.quinielaworldcup2026.ui.components.StatusChip
+import com.example.quinielaworldcup2026.ui.components.StatusTone
+import com.example.quinielaworldcup2026.ui.components.WorldCupBackground
+import com.example.quinielaworldcup2026.ui.components.WorldCupCopy
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -44,87 +60,94 @@ fun HomeScreen(
         if (state.logoutSuccess) onLogout()
     }
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text("Hola, ${state.userName}") },
-                actions = {
-                    TextButton(onClick = onNavigateToProfile) { Text("Perfil") }
-                    IconButton(onClick = viewModel::logout) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ExitToApp,
-                            contentDescription = "Cerrar sesión"
-                        )
+    WorldCupBackground {
+        Scaffold(
+            containerColor = androidx.compose.ui.graphics.Color.Transparent,
+            topBar = {
+                ProductionTopBar(
+                    title = "Hola, ${state.userName.ifBlank { "fan" }}",
+                    actions = {
+                        TextButton(onClick = onNavigateToProfile) { Text("Perfil") }
+                        IconButton(onClick = viewModel::logout) {
+                            Icon(Icons.AutoMirrored.Filled.ExitToApp, contentDescription = "Cerrar sesión")
+                        }
                     }
-                }
-            )
-        }
-    ) { padding ->
-        if (state.isLoading && state.groups.isEmpty() && state.nextMatches.isEmpty()) {
-            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                CircularProgressIndicator()
-            }
-            return@Scaffold
-        }
-
-        LazyColumn(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(padding)
-                .padding(horizontal = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
-            item { Spacer(Modifier.height(8.dp)) }
-
-            // Error banner
-            state.error?.let {
-                item {
-                    Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer)) {
-                        Text(
-                            text = it,
-                            modifier = Modifier.padding(12.dp),
-                            color = MaterialTheme.colorScheme.onErrorContainer,
-                            style = MaterialTheme.typography.bodySmall
-                        )
-                    }
-                }
-            }
-
-            // Estadísticas
-            item {
-                StatsCard(
-                    points            = state.points,
-                    totalPredictions  = state.totalPredictions,
-                    correctPredictions = state.correctPredictions
                 )
             }
-
-            // Acceso rápido al mapa de estadios
-            item {
-                StadiumMapCard(onClick = onNavigateToStadiums)
+        ) { padding ->
+            if (state.isLoading && state.groups.isEmpty() && state.nextMatches.isEmpty()) {
+                Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
+                    CircularProgressIndicator()
+                }
+                return@Scaffold
             }
 
-            // Grupos
-            item {
-                SectionHeader(title = "Mis grupos", onSeeAll = onNavigateToGroups)
-            }
-            if (state.groups.isEmpty()) {
-                item { EmptyHint("No perteneces a ningún grupo aún") }
-            } else {
-                items(state.groups.take(3)) { group -> GroupCard(group) }
-            }
+            LazyColumn(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(padding),
+                contentPadding = PaddingValues(horizontal = 18.dp, vertical = 14.dp),
+                verticalArrangement = Arrangement.spacedBy(18.dp)
+            ) {
+                item {
+                    HeroPanel(
+                        eyebrow = "EXPERIENCIA FAN",
+                        title = WorldCupCopy.appName,
+                        subtitle = "Sigue partidos, grupos y pronósticos recreativos con una interfaz lista para lanzamiento."
+                    )
+                }
 
-            // Próximos partidos
-            item {
-                SectionHeader(title = "Próximos partidos", onSeeAll = onNavigateToMatches)
-            }
-            if (state.nextMatches.isEmpty()) {
-                item { EmptyHint("No hay partidos próximos") }
-            } else {
-                items(state.nextMatches.take(5)) { match -> MatchCard(match) }
-            }
+                state.error?.let { error ->
+                    item { ErrorStateCard(message = error) }
+                }
 
-            item { Spacer(Modifier.height(16.dp)) }
+                item {
+                    StatsCard(
+                        points = state.points,
+                        totalPredictions = state.totalPredictions,
+                        correctPredictions = state.correctPredictions
+                    )
+                }
+
+                item {
+                    QuickActions(
+                        onGroups = onNavigateToGroups,
+                        onMatches = onNavigateToMatches,
+                        onStadiums = onNavigateToStadiums,
+                        onProfile = onNavigateToProfile
+                    )
+                }
+
+                item { SafetyNoticeCard() }
+
+                item { SectionTitle("Mis grupos", actionLabel = "Ver todos", onAction = onNavigateToGroups) }
+                if (state.groups.isEmpty()) {
+                    item {
+                        EmptyStateCard(
+                            title = "Aún no tienes grupos",
+                            message = "Crea o únete a un grupo privado para comparar puntos recreativos con tus amigos.",
+                            actionLabel = "Ir a grupos",
+                            onAction = onNavigateToGroups
+                        )
+                    }
+                } else {
+                    items(state.groups.take(3), key = { it.id }) { group -> GroupCard(group) }
+                }
+
+                item { SectionTitle("Próximos partidos", actionLabel = "Ver calendario", onAction = onNavigateToMatches) }
+                if (state.nextMatches.isEmpty()) {
+                    item {
+                        EmptyStateCard(
+                            title = "No hay partidos próximos",
+                            message = "Cuando el calendario esté actualizado, verás aquí los siguientes encuentros."
+                        )
+                    }
+                } else {
+                    items(state.nextMatches.take(5), key = { it.id }) { match -> MatchCard(match) }
+                }
+
+                item { Spacer(Modifier.height(10.dp)) }
+            }
         }
     }
 }
@@ -132,147 +155,79 @@ fun HomeScreen(
 @Composable
 private fun StatsCard(points: Int, totalPredictions: Int, correctPredictions: Int) {
     val accuracy = if (totalPredictions > 0) (correctPredictions * 100) / totalPredictions else 0
-    Card(modifier = Modifier.fillMaxWidth()) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Text("Mundial 2026", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-            Spacer(Modifier.height(12.dp))
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceAround
-            ) {
-                StatItem(value = "$points", label = "Puntos")
-                StatItem(value = "$totalPredictions", label = "Predicciones")
-                StatItem(value = "$correctPredictions", label = "Acertadas")
-                StatItem(value = "$accuracy%", label = "Aciertos")
-            }
+    PremiumCard(modifier = Modifier.fillMaxWidth()) {
+        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text("Resumen del torneo", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold)
+            Text("Puntos recreativos y progreso personal", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline)
+        }
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            MetricTile(value = "$points", label = "Puntos", icon = Icons.Default.EmojiEvents, modifier = Modifier.weight(1f))
+            MetricTile(value = "$totalPredictions", label = "Pronósticos", icon = Icons.Default.SportsSoccer, modifier = Modifier.weight(1f))
+        }
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            MetricTile(value = "$correctPredictions", label = "Acertadas", modifier = Modifier.weight(1f))
+            MetricTile(value = "$accuracy%", label = "Aciertos", modifier = Modifier.weight(1f))
         }
     }
 }
 
 @Composable
-private fun StatItem(value: String, label: String) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(value, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-        Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.outline)
+private fun QuickActions(
+    onGroups: () -> Unit,
+    onMatches: () -> Unit,
+    onStadiums: () -> Unit,
+    onProfile: () -> Unit
+) {
+    PremiumCard(modifier = Modifier.fillMaxWidth()) {
+        Text("Accesos rápidos", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            QuickActionButton("Grupos", Icons.Default.Groups, onGroups, Modifier.weight(1f))
+            QuickActionButton("Partidos", Icons.Default.SportsSoccer, onMatches, Modifier.weight(1f))
+        }
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            QuickActionButton("Estadios", Icons.Default.LocationOn, onStadiums, Modifier.weight(1f))
+            QuickActionButton("Perfil", Icons.Default.Person, onProfile, Modifier.weight(1f))
+        }
     }
 }
 
 @Composable
-private fun SectionHeader(title: String, onSeeAll: () -> Unit) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-        TextButton(onClick = onSeeAll) { Text("Ver todos") }
+private fun QuickActionButton(label: String, icon: androidx.compose.ui.graphics.vector.ImageVector, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    FilledTonalButton(onClick = onClick, modifier = modifier.height(54.dp)) {
+        Icon(icon, contentDescription = null, modifier = Modifier.size(18.dp))
+        Spacer(Modifier.width(8.dp))
+        Text(label)
     }
 }
 
 @Composable
 private fun GroupCard(group: Group) {
-    Card(modifier = Modifier.fillMaxWidth()) {
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(12.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text(group.name, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
-                Text("${group.membersCount} miembros · Código: ${group.code}",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.outline)
+    PremiumCard(modifier = Modifier.fillMaxWidth()) {
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(group.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                Text("${group.membersCount} miembros · Código ${group.code}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline)
             }
-            if (group.userScore > 0) {
-                Surface(
-                    color = MaterialTheme.colorScheme.primaryContainer,
-                    shape = MaterialTheme.shapes.small
-                ) {
-                    Text(
-                        text = "${group.userScore} pts",
-                        style = MaterialTheme.typography.labelMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onPrimaryContainer,
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
-                    )
-                }
-            }
+            if (group.userScore > 0) StatusChip("${group.userScore} pts", StatusTone.Warning)
         }
     }
 }
 
 @Composable
 private fun MatchCard(match: Match) {
-    Card(modifier = Modifier.fillMaxWidth()) {
-        Column(modifier = Modifier.padding(12.dp)) {
-            Text(match.stage, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.outline)
-            Spacer(Modifier.height(4.dp))
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(match.homeTeam, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
-                Text("VS", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.outline)
-                Text(match.awayTeam, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
-            }
-            Spacer(Modifier.height(4.dp))
-            Text(
-                text = match.date.take(10),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.outline
-            )
-            if (match.stadiumName.isNotEmpty()) {
-                Text(
-                    text = "${match.stadiumName}, ${match.stadiumCity}",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.outline
-                )
-            }
+    PremiumCard(modifier = Modifier.fillMaxWidth()) {
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+            Text(match.stage, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+            StatusChip(match.status.replaceFirstChar { it.uppercase() }, StatusTone.Scheduled)
+        }
+        Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Text(match.homeTeam, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f), textAlign = TextAlign.Start)
+            Text("VS", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.outline, modifier = Modifier.padding(horizontal = 12.dp))
+            Text(match.awayTeam, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f), textAlign = TextAlign.End)
+        }
+        Text(match.date.take(10) + if (match.date.length > 10) " · ${match.date.substring(11, 16)}" else "", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline)
+        if (match.stadiumName.isNotEmpty()) {
+            Text("${match.stadiumName}, ${match.stadiumCity}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline)
         }
     }
-}
-
-@Composable
-private fun StadiumMapCard(onClick: () -> Unit) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        onClick  = onClick
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment     = Alignment.CenterVertically
-        ) {
-            Column {
-                Text(
-                    text       = "Estadios del Mundial",
-                    style      = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold
-                )
-                Text(
-                    text  = "Ver mapa de sedes",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.outline
-                )
-            }
-            Icon(
-                imageVector        = Icons.Default.LocationOn,
-                contentDescription = null,
-                tint               = MaterialTheme.colorScheme.primary
-            )
-        }
-    }
-}
-
-@Composable
-private fun EmptyHint(text: String) {
-    Text(
-        text = text,
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.outline,
-        modifier = Modifier.padding(vertical = 4.dp)
-    )
 }
