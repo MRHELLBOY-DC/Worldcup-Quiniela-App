@@ -7,7 +7,11 @@ import com.example.quinielaworldcup2026.domain.model.Match
 import com.example.quinielaworldcup2026.util.toEntity
 import com.example.quinielaworldcup2026.util.toDomain
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.map
+import java.time.Instant
+import java.time.ZoneOffset
+import java.time.format.DateTimeFormatter
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -27,9 +31,9 @@ class MatchRepository @Inject constructor(
         return try {
             val response = api.getMatches(phase = phase, status = status, date = date)
             if (response.isSuccessful) {
-                val entities = response.body()?.map { it.toEntity() } ?: emptyList()
-                if (entities.isNotEmpty()) dao.insertAll(entities)
-                Result.success(entities.map { it.toDomain() })
+                val all = response.body() ?: emptyList()
+                if (all.isNotEmpty()) dao.insertAll(all.map { it.toEntity() })
+                Result.success(all.map { it.toEntity().toDomain() })
             } else {
                 throw Exception("Error ${response.code()}")
             }
@@ -65,9 +69,15 @@ class MatchRepository @Inject constructor(
 
     suspend fun syncUpdates(): String? {
         return try {
-            val response = api.getMatchUpdates()
+            val lastSync = userPreferences.lastMatchSync.firstOrNull()
+            val since = lastSync?.let {
+                Instant.ofEpochMilli(it)
+                    .atOffset(ZoneOffset.UTC)
+                    .format(DateTimeFormatter.ISO_OFFSET_DATE_TIME)
+            }
+            val response = api.getMatchUpdates(since = since)
             if (response.isSuccessful) {
-                val entities = response.body()?.map { it.toEntity() } ?: emptyList()
+                val entities = response.body()?.matches?.map { it.toEntity() } ?: emptyList()
                 if (entities.isNotEmpty()) dao.insertAll(entities)
                 userPreferences.saveLastMatchSync(System.currentTimeMillis())
                 null

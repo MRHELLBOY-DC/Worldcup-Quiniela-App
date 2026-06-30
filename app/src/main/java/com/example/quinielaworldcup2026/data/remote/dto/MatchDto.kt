@@ -20,3 +20,8 @@ data class MatchStadiumDto(
     @SerializedName("name") val name: String?,
     @SerializedName("city") val city: String?
 )
+
+data class MatchUpdatesResponse(
+    @SerializedName("synced_at") val syncedAt: String?,
+    @SerializedName("matches")   val matches: List<MatchDto>?
+)

@@ -49,7 +49,9 @@ interface ApiService {
     suspend fun getMatchById(@Path("id") id: Int): Response<MatchDto>
 
     @GET("api/matches/updates")
-    suspend fun getMatchUpdates(): Response<List<MatchDto>>
+    suspend fun getMatchUpdates(
+        @Query("since") since: String? = null
+    ): Response<MatchUpdatesResponse>
 
     // Predictions
     @POST("api/predictions")
