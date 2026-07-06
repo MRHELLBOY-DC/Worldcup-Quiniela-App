@@ -43,8 +43,8 @@ fun SplashScreen(
                     Icon(Icons.Default.SportsSoccer, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(42.dp))
                 }
             }
-            Text(WorldCupCopy.appName, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center)
-            Text(WorldCupCopy.safetyNotice, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline, textAlign = TextAlign.Center)
+            Text(WorldCupCopy.APP_NAME, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center)
+            Text(WorldCupCopy.SAFETY_NOTICE, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline, textAlign = TextAlign.Center)
             CircularProgressIndicator()
         }
     }

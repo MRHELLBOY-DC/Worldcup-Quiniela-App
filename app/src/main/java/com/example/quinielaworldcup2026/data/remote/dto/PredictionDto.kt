@@ -8,7 +8,8 @@ data class PredictionDto(
     @SerializedName("home_score") val homeScore: Int,
     @SerializedName("away_score") val awayScore: Int,
     @SerializedName("points_earned") val pointsEarned: Int?,
-    @SerializedName("status") val status: String?
+    @SerializedName("status") val status: String?,
+    @SerializedName("match") val match: MatchDto?
 )
 
 data class CreatePredictionRequest(

@@ -49,7 +49,7 @@ fun LoginScreen(
         ) {
             HeroPanel(
                 eyebrow = "MUNDIAL 2026",
-                title = WorldCupCopy.appName,
+                title = WorldCupCopy.APP_NAME,
                 subtitle = "Pronósticos recreativos, grupos privados y calendario del torneo en una experiencia rápida y cuidada.",
                 trailing = {
                     Surface(

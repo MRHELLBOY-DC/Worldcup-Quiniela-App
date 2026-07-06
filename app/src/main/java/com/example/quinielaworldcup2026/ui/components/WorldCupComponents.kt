@@ -20,13 +20,12 @@ import com.example.quinielaworldcup2026.ui.theme.WorldCupBlue900
 import com.example.quinielaworldcup2026.ui.theme.WorldCupGold500
 import com.example.quinielaworldcup2026.ui.theme.WorldCupGreen500
 import com.example.quinielaworldcup2026.ui.theme.WorldCupSky100
-import com.example.quinielaworldcup2026.ui.theme.WorldCupSurfaceAlt
 import com.example.quinielaworldcup2026.ui.theme.WorldCupWhite
 
 object WorldCupCopy {
-    const val appName = "Mundial Fan 2026"
-    const val shortName = "Fan 2026"
-    const val safetyNotice = "Juego recreativo de predicciones, este no es un sitio de apuestas."
+    const val APP_NAME = "Mundial Fan 2026"
+    const val SHORT_NAME = "Fan 2026"
+    const val SAFETY_NOTICE = "Juego recreativo de predicciones, este no es un sitio de apuestas."
 }
 
 @Composable
@@ -62,7 +61,7 @@ fun ProductionTopBar(
             Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
                 Text(title, fontWeight = FontWeight.Bold)
                 Text(
-                    text = WorldCupCopy.shortName,
+                    text = WorldCupCopy.SHORT_NAME,
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.outline
                 )
@@ -249,7 +248,7 @@ fun SafetyNoticeCard(modifier: Modifier = Modifier) {
         ) {
             Icon(Icons.Default.Info, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
             Text(
-                text = WorldCupCopy.safetyNotice,
+                text = WorldCupCopy.SAFETY_NOTICE,
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )

@@ -92,7 +92,7 @@ fun HomeScreen(
                 item {
                     HeroPanel(
                         eyebrow = "EXPERIENCIA FAN",
-                        title = WorldCupCopy.appName,
+                        title = WorldCupCopy.APP_NAME,
                         subtitle = "Sigue partidos, grupos y pronósticos recreativos con una interfaz lista para lanzamiento."
                     )
                 }

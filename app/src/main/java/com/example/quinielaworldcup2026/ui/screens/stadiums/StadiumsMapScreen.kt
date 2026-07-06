@@ -22,8 +22,7 @@ import com.google.android.gms.maps.model.CameraPosition
 import com.google.android.gms.maps.model.LatLng
 import com.google.maps.android.compose.*
 
-// Suprime la advertencia de permiso: el acceso a la ubicación siempre está dentro
-// del bloque if (hasLocationPermission), pero lint no puede inferirlo.
+
 @SuppressLint("MissingPermission")
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -35,7 +34,6 @@ fun StadiumsMapScreen(
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
 
-    // Verificar si el permiso ya fue concedido antes
     var hasLocationPermission by remember {
         mutableStateOf(
             ContextCompat.checkSelfPermission(
@@ -47,14 +45,12 @@ fun StadiumsMapScreen(
         )
     }
 
-    // Launcher para pedir permisos al usuario
     val permissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestMultiplePermissions()
     ) { permissions ->
         hasLocationPermission = permissions.values.any { it }
     }
 
-    // Posición inicial: centro de Norteamérica si no hay permiso
     val cameraPositionState = rememberCameraPositionState {
         position = CameraPosition.fromLatLngZoom(LatLng(39.0, -98.0), 3f)
     }
@@ -63,7 +59,6 @@ fun StadiumsMapScreen(
         LocationServices.getFusedLocationProviderClient(context)
     }
 
-    // Pedir permisos al abrir la pantalla si aún no están concedidos
     LaunchedEffect(Unit) {
         if (!hasLocationPermission) {
             permissionLauncher.launch(
@@ -75,7 +70,6 @@ fun StadiumsMapScreen(
         }
     }
 
-    // Centrar mapa en la ubicación del usuario cuando el permiso esté concedido
     LaunchedEffect(hasLocationPermission) {
         if (hasLocationPermission) {
             fusedLocationClient.lastLocation.addOnSuccessListener { location ->
@@ -129,7 +123,6 @@ fun StadiumsMapScreen(
                         modifier = Modifier.fillMaxSize(),
                         cameraPositionState = cameraPositionState,
                         properties = MapProperties(
-                            // Habilita el punto azul de ubicación actual
                             isMyLocationEnabled = hasLocationPermission
                         ),
                         uiSettings = MapUiSettings(
@@ -137,18 +130,14 @@ fun StadiumsMapScreen(
                             zoomControlsEnabled = true
                         )
                     ) {
-                        // Marcador por cada estadio
                         state.stadiums.forEach { stadium ->
-                            // key() evita que Compose reutilice mal el estado del marcador
                             key(stadium.id) {
                                 Marker(
                                     state = rememberMarkerState(
                                         position = LatLng(stadium.latitude, stadium.longitude)
                                     ),
                                     title = stadium.name,
-                                    // Snippet aparece debajo del título en el InfoWindow
                                     snippet = "${stadium.city}, ${stadium.country}",
-                                    // Tocar el InfoWindow navega al detalle del estadio
                                     onInfoWindowClick = { onNavigateToDetail(stadium.id) }
                                 )
                             }

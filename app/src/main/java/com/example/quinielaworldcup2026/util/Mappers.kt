@@ -117,7 +117,8 @@ fun PredictionEntity.toDto() = PredictionDto(
     homeScore    = homeScore,
     awayScore    = awayScore,
     pointsEarned = pointsEarned,
-    status       = status
+    status       = status,
+    match        = null
 )
 
 // Stadium mappers
