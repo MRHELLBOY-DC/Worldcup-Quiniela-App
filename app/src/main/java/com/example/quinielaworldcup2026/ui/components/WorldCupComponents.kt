@@ -25,7 +25,7 @@ import com.example.quinielaworldcup2026.ui.theme.WorldCupWhite
 object WorldCupCopy {
     const val APP_NAME = "Mundial Fan 2026"
     const val SHORT_NAME = "Fan 2026"
-    const val SAFETY_NOTICE = "Juego recreativo de predicciones, este no es un sitio de apuestas."
+    const val SAFETY_NOTICE = "Juego recreativo de predicciones, este no es un sitio de apuestas, tome precauciones."
 }
 
 @Composable
